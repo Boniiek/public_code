@@ -1,0 +1,2 @@
+scripts/lab.sh text eol=lf
+scripts/lab.cmd text eol=crlf

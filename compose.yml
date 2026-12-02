@@ -1,0 +1,28 @@
+services:
+  pricing-api:
+    image: ${IMAGE:-public-code-pricing:v0.1.0}
+    build:
+      context: .
+      args:
+        APP_VERSION: ${PRICING_VERSION:-v0.1.0}
+    ports:
+      - "127.0.0.1:${PRICING_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"]
+      interval: 2s
+      timeout: 3s
+      retries: 10
+  checkout-web:
+    image: public-code-checkout:local
+    build:
+      context: .
+      dockerfile: checkout_web/Dockerfile
+    environment:
+      PRICING_URL: http://pricing-api:8000
+    ports:
+      - "127.0.0.1:${CHECKOUT_PORT:-8080}:8080"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=2)"]
+      interval: 2s
+      timeout: 3s
+      retries: 10

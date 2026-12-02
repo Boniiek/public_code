@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Оформление заказа</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 1.25rem;
+      background: #f1f4fa;
+      color: #162237;
+      font: 1rem/1.5 system-ui, sans-serif;
+    }
+    main {
+      width: min(100%, 32rem);
+      padding: clamp(1.5rem, 5vw, 2.5rem);
+      border-radius: 1.25rem;
+      border: 1px solid #dbe2ed;
+      background: #fff;
+    }
+    h1 { margin: 0 0 1.75rem; font-size: clamp(1.65rem, 5vw, 2.2rem); line-height: 1.15; }
+    .item {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1rem 0;
+      border-block: 1px solid #e0e6ef;
+    }
+    .item span { color: #485873; white-space: nowrap; }
+    button {
+      width: 100%;
+      margin-top: 1.5rem;
+      padding: .8rem 1rem;
+      border: 0;
+      border-radius: .6rem;
+      background: #1747cd;
+      color: #fff;
+      font: inherit;
+      font-weight: 650;
+      cursor: pointer;
+    }
+    button:disabled { opacity: .65; cursor: wait; }
+    button:focus-visible { outline: 3px solid #1747cd; outline-offset: 3px; }
+    #result { margin: 1rem 0 0; padding: .8rem 1rem; border-radius: .6rem; font-weight: 650; }
+    #result[data-state="success"] { background: #e4f6ea; color: #145232; }
+    #result[data-state="error"] { background: #fce9eb; color: #8f1b31; }
+    #result:empty { padding: 0; margin: 0; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Оформление заказа</h1>
+    <div class="item"><strong>Настольная лампа</strong><span>1 шт.</span></div>
+    <button id="calculate" type="button">Рассчитать стоимость</button>
+    <p id="result" role="status"></p>
+  </main>
+  <script>
+    const button = document.querySelector("#calculate");
+    const result = document.querySelector("#result");
+    const formatPrice = new Intl.NumberFormat("ru-RU", {
+      style: "currency",
+      currency: "RUB",
+      maximumFractionDigits: 0,
+    });
+
+    button.addEventListener("click", async () => {
+      button.disabled = true;
+      result.dataset.state = "";
+      result.textContent = "Рассчитываем…";
+      try {
+        const response = await fetch("/api/checkout", { cache: "no-store" });
+        if (!response.ok) {
+          throw new Error("Checkout request failed");
+        }
+        const { total } = await response.json();
+        result.dataset.state = "success";
+        result.textContent = "К оплате " + formatPrice.format(total);
+      } catch {
+        result.dataset.state = "error";
+        result.textContent = "Не удалось рассчитать стоимость";
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
