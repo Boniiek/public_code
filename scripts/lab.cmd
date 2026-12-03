@@ -3,26 +3,19 @@ setlocal
 pushd "%~dp0.." || exit /b 1
 
 if "%~1"=="build" goto build
-if "%~1"=="build-candidate" goto build_candidate
 if "%~1"=="use" goto use
 if "%~1"=="down" goto down
-echo Usage: scripts\lab.cmd {build^|build-candidate^|use ^<version^>^|down} >&2
+echo Usage: scripts\lab.cmd {build^|use ^<version^>^|down} >&2
 set "lab_status=2"
 goto finish
 
 :build
 docker compose build checkout-web || goto docker_failed
-for %%V in (v0.1.0 v0.2.0) do (
+for %%V in (v0.1.0 v0.2.0 v0.3.0) do (
     set "IMAGE=public-code-pricing:%%V"
     set "PRICING_VERSION=%%V"
     docker compose build pricing-api || goto docker_failed
 )
-goto success
-
-:build_candidate
-set "IMAGE=public-code-pricing:v0.3.0"
-set "PRICING_VERSION=v0.3.0"
-docker compose build pricing-api || goto docker_failed
 goto success
 
 :use

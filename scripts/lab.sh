@@ -6,12 +6,9 @@ cd -- "$(dirname -- "$0")/.."
 case "${1:-}" in
   build)
     docker compose build checkout-web
-    for version in v0.1.0 v0.2.0; do
+    for version in v0.1.0 v0.2.0 v0.3.0; do
       IMAGE="public-code-pricing:$version" PRICING_VERSION="$version" docker compose build pricing-api
     done
-    ;;
-  build-candidate)
-    IMAGE=public-code-pricing:v0.3.0 PRICING_VERSION=v0.3.0 docker compose build pricing-api
     ;;
   use)
     case "${2:-}" in
@@ -24,7 +21,7 @@ case "${1:-}" in
     docker compose down
     ;;
   *)
-    echo "Использование: ./scripts/lab.sh {build|build-candidate|use <версия>|down}" >&2
+    echo "Использование: ./scripts/lab.sh {build|use <версия>|down}" >&2
     exit 2
     ;;
 esac
