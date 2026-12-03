@@ -12,13 +12,16 @@
 
 Для локального стенда нужны Docker и Docker Compose. На macOS и Windows запустите Docker Desktop. На Windows выберите режим Linux-контейнеров. На Linux подойдёт Docker Engine с плагином Compose. Для шагов с GitHub Actions нужен свой публичный репозиторий с включённым Actions.
 
-Если на GitHub доступна кнопка **Use this template**, создайте через неё репозиторий команды и клонируйте его. Иначе создайте пустой публичный репозиторий на GitHub, клонируйте исходный репозиторий и перенастройте `origin`. Замените `https://github.com/YOUR_LOGIN/YOUR_REPO.git` адресом своего репозитория.
+1. Создайте [форк public_code](https://github.com/kaldihin/public_code/fork) в аккаунте одного участника команды. На странице **Create a new fork** можно указать имя `ci-cd-lab`.
+2. Откройте вкладку **Actions** в своём форке и нажмите кнопку включения workflows. [Документация GitHub](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflows-in-forked-repositories)
+3. Клонируйте форк команды. Возьмите адрес через **Code → HTTPS** на странице форка.
 
 ```bash
-git remote rename origin starter
-git remote add origin https://github.com/YOUR_LOGIN/YOUR_REPO.git
-git push -u origin main
+git clone https://github.com/YOUR_LOGIN/ci-cd-lab.git
+cd ci-cd-lab
 ```
+
+После коммита отправляйте изменения через `git push origin main`. `origin` уже указывает на форк команды. Релизные теги также отправляйте в `origin`.
 
 ## 1. Воспроизведите сбой · 20 минут
 
