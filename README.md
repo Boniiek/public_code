@@ -6,7 +6,7 @@
 
 - `checkout-web` показывает экран заказа и получает стоимость из `pricing-api`. Кнопка вызывает `GET /api/checkout`, а за ним следует запрос `GET /quote`. Зафиксируйте `checkout-web` как сервис другой команды. Его версия одинакова во всех прогонах.
 - `v0.1.0` и `v0.2.0` воспроизводят два исходных релиза `pricing-api`. Смена формата ответа в `v0.2.0` проходит модульные тесты, но расчёт заказа перестаёт работать. Образ `v0.3.0` собирается из текущего кода и до исправления тоже воспроизводит сбой.
-- Базовый workflow запускает `pytest`. При пуше Git-тега `v*` он также собирает образ для Linux x86-64 и ARM64 и отправляет его в GitHub Container Registry (GHCR).
+- Базовый workflow запускает `pytest`. При пуше Git-тега `v*` он также собирает образ для Linux x86-64 и ARM64 и отправляет его в GitHub Container Registry (GHCR). Оттуда другая машина или окружение может скачать готовый образ нужной версии без повторной сборки.
 
 ## Подготовка
 
@@ -92,8 +92,36 @@ git push origin v0.3.0
 
 Проверьте успешную проверку совместимости и наличие образа `v0.3.0` в **Packages**.
 
+### Скачайте и разверните опубликованный образ
+
+Откройте пакет в **Packages** и найдите тег `v0.3.0`. При первой публикации GHCR создаёт приватный пакет, даже если исходный репозиторий публичный. Для публичного учебного образа можно включить **Public** в **Package settings → Change visibility**. Если пакет приватный, войдите через `docker login ghcr.io -u YOUR_LOGIN` и введите в поле пароля токен GitHub classic с правом `read:packages`. [Документация GitHub Container Registry](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry)
+
+Подставьте имя владельца и репозитория в нижнем регистре. Команда одинаковая в Bash и PowerShell.
+
+```bash
+docker pull ghcr.io/your_login/your_repo:v0.3.0
+```
+
+Передайте Compose тот же адрес образа. Compose возьмёт уже скачанный `pricing-api` и локальный `checkout-web`, который был собран на первом шаге.
+
+**macOS и Linux**
+
+```bash
+IMAGE=ghcr.io/your_login/your_repo:v0.3.0 docker compose up --no-build --pull never --wait
+```
+
+**Windows (PowerShell)**
+
+```powershell
+$env:IMAGE = "ghcr.io/your_login/your_repo:v0.3.0"
+docker compose up --no-build --pull never --wait
+Remove-Item Env:IMAGE
+```
+
+Проверьте через `docker compose images pricing-api`, что контейнер запущен из `ghcr.io/…:v0.3.0`. В браузере стоимость заказа должна составить **1 250 ₽**.
+
 ## Приёмка · 15 минут
 
-Покажите расчёт на `v0.1.0` после отката, неуспешный запуск Actions на `v0.2.0` с пропущенной публикацией и опубликованный образ `v0.3.0`. На `v0.3.0` расчёт должен работать с исходным `checkout-web`.
+Покажите расчёт на `v0.1.0` после отката, неуспешный запуск Actions на `v0.2.0` с пропущенной публикацией и работающий расчёт с образом `v0.3.0`, скачанным из GHCR.
 
 После демонстрации остановите стенд через `./scripts/lab.sh down` на macOS и Linux или `.\scripts\lab.cmd down` на Windows.
