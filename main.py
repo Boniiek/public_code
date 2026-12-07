@@ -26,4 +26,4 @@ def quote() -> dict[str, int]:
         return {"amount": QUOTE_TOTAL}
     # The branches above preserve the two images used to demonstrate the incident.
     # New releases use this response.
-    return {"amount": QUOTE_TOTAL}
+    return {"total": QUOTE_TOTAL}
