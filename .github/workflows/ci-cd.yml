@@ -20,9 +20,33 @@ jobs:
       - run: python -m pip install -r requirements-dev.txt
       - run: python -m pytest
 
+  compatibility:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Start release candidate with checkout-web
+        env:
+          IMAGE: local/pricing-api:${{ github.ref_name }}
+          PRICING_VERSION: ${{ github.ref_name }}
+        run: docker compose up --build --wait
+      - name: Verify checkout response
+        run: |
+          python - <<'PY'
+          import json
+          from urllib.request import urlopen
+
+          with urlopen("http://127.0.0.1:8080/api/checkout", timeout=5) as response:
+              result = json.load(response)
+          assert result == {"total": 1250}, f"unexpected checkout response: {result!r}"
+          PY
+      - name: Stop Compose services
+        if: always()
+        run: docker compose down --volumes
+
   publish:
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
-    needs: test
+    needs: [test, compatibility]
     runs-on: ubuntu-latest
     permissions:
       contents: read

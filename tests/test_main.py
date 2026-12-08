@@ -28,6 +28,7 @@ def test_version(monkeypatch):
     [
         ("v0.1.0", {"total": 1250}),
         ("v0.2.0", {"amount": 1250}),
+        ("v0.3.0", {"total": 1250, "amount": 1250}),
     ],
 )
 def test_quote_matches_its_release(monkeypatch, release, expected_quote):
